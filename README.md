@@ -2,6 +2,8 @@
 
 **ダウンロード不要・インストール不要・APIキー不要**で、X（旧Twitter）の懸賞・プレゼントキャンペーンを高度な検索コマンドで素早く見つけるためのブラウザツールです。
 
+🌐 **公開URL（すぐ使えます）**: https://syou11111.github.io/x-giveaway-finder/
+
 ## 主な機能
 
 - **クイックプリセット**: 「その場で当たる（即時抽選）」「Amazonギフト・えらべるPay」「公式・認証アカウント限定」「新着・穴場キャンペーン」「食品・スイーツ」「ガジェット・家電」をワンクリックでセット。
@@ -12,13 +14,10 @@
 
 ## 使い方
 
-1. `index.html` をブラウザで開く（または GitHub Pages 等でホスティングされたURLにアクセスする）。
+1. [X Giveaway Finder](https://syou11111.github.io/x-giveaway-finder/) にアクセスする。
 2. クイックプリセットを選ぶか、キーワード・条件を調整する。
 3. **「Xで検索を開く」** をクリックして、X上でキャンペーンポストを確認する。
 
-## GitHub Pages での公開方法
+## 技術構成
 
-このリポジトリは純粋な静的ファイル（`index.html`, `styles.css`, `app.js`）のみで構成されているため、ビルド不要でそのまま GitHub Pages に公開できます。
-
-1. GitHub リポジトリの **Settings > Pages** を開く
-2. **Source** で `Deploy from a branch` を選択し、`main` ブランチの `/ (root)` を指定して保存する
+純粋な静的ファイル（`index.html`, `styles.css`, `app.js`）のみで構成されており、ビルド不要で GitHub Pages 上でホスティングされています。ローカルで試したい場合は `index.html` をブラウザで開くだけでも動作します。
