@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Giveaway Finder | ダウンロード不要で安全なX懸賞ポストを素早く発見</title>
+  <meta
+    name="description"
+    content="インストール・ダウンロード不要。ブラウザだけでX（旧Twitter）の懸賞・プレゼントキャンペーンを高度な検索コマンドで絞り込み、ワンクリックで検索できる無料ツールです。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">X Giveaway Finder</h1>
+          <p class="brand-subtitle">ダウンロード不要・ブラウザ完結でXの懸賞ポストを検索</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="header-badge">インストール不要 / 無料</span>
+        <button type="button" id="resetFiltersBtn" class="btn btn-ghost">条件をリセット</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Quick Presets -->
+    <section aria-labelledby="presetsHeading">
+      <div class="section-header">
+        <h2 id="presetsHeading" class="section-title">クイックプリセット</h2>
+        <p class="section-hint">目的のカードをクリックすると検索条件が自動セットされます</p>
+      </div>
+      <div id="presetsGrid" class="presets-grid"></div>
+    </section>
+
+    <!-- Builder + Output -->
+    <section class="workspace-grid" aria-label="検索条件ビルダーと結果プレビュー">
+      <!-- Left: Filter Builder -->
+      <div class="panel">
+        <div class="section-header">
+          <h2 class="section-title">検索条件のカスタマイズ</h2>
+          <span class="section-hint">リアルタイムで検索式に反映</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prizeKeywords">
+            <span>欲しい賞品・キーワード</span>
+            <span class="form-sublabel">スペース区切りでAND、ORも可</span>
+          </label>
+          <input
+            type="text"
+            id="prizeKeywords"
+            class="input-text"
+            placeholder="例: Amazonギフト / えらべるPay / Switch / スタバ"
+            autocomplete="off"
+          />
+          <div id="keywordChips" class="chip-list" aria-label="よく使う賞品キーワード"></div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">
+            <span>応募タイプ・抽選方式</span>
+            <span class="form-sublabel">狙いたい懸賞の形式</span>
+          </span>
+          <div id="entryTypeGroup" class="segmented" role="group" aria-label="応募タイプ">
+            <button type="button" class="seg-btn is-active" data-value="all">すべて</button>
+            <button type="button" class="seg-btn" data-value="instant">その場で当たる</button>
+            <button type="button" class="seg-btn" data-value="follow_rp">フォロー&amp;RP</button>
+            <button type="button" class="seg-btn" data-value="quote">引用RP系</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-row">
+            <div>
+              <label class="form-label" for="timeRangeSelect">投稿期間・鮮度</label>
+              <select id="timeRangeSelect" class="select-input">
+                <option value="24h" selected>24時間以内 (within_time:24h)</option>
+                <option value="1h">1時間以内 (within_time:1h)</option>
+                <option value="3d">3日以内 (within_time:3d)</option>
+                <option value="7d">7日以内 (within_time:7d)</option>
+                <option value="any">指定なし</option>
+                <option value="custom">日付を指定 (since / until)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="sortOrderSelect">Xでの並び順</label>
+              <select id="sortOrderSelect" class="select-input">
+                <option value="live" selected>最新順 (新着を見逃さない)</option>
+                <option value="top">話題順 (人気・公式が見つかりやすい)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customDatesRow" class="custom-dates" hidden>
+            <div>
+              <label class="form-label" for="sinceDateInput">開始日 (since)</label>
+              <input type="date" id="sinceDateInput" class="input-text" />
+            </div>
+            <div>
+              <label class="form-label" for="untilDateInput">終了日 (until)</label>
+              <input type="date" id="untilDateInput" class="input-text" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-row">
+            <div>
+              <label class="form-label" for="minRetweetsSelect">
+                <span>最低リポスト数</span>
+                <span class="form-sublabel">偽アカウント対策</span>
+              </label>
+              <select id="minRetweetsSelect" class="select-input">
+                <option value="0">指定なし (0〜)</option>
+                <option value="10" selected>10 RP以上 (穴場・初期)</option>
+                <option value="50">50 RP以上 (定番)</option>
+                <option value="200">200 RP以上 (企業・大型)</option>
+                <option value="1000">1,000 RP以上 (超大型)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="minFavesSelect">
+                <span>最低いいね数</span>
+                <span class="form-sublabel">反応の目安</span>
+              </label>
+              <select id="minFavesSelect" class="select-input">
+                <option value="0" selected>指定なし (0〜)</option>
+                <option value="10">10 いいね以上</option>
+                <option value="50">50 いいね以上</option>
+                <option value="100">100 いいね以上</option>
+                <option value="500">500 いいね以上</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">
+            <span>ノイズ除外 &amp; 品質フィルター</span>
+            <span class="form-sublabel">不要なポストを自動で省く</span>
+          </span>
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <input type="checkbox" id="excludeReplies" checked />
+              <span class="toggle-text">
+                <span class="toggle-title">リプライを除外</span>
+                <span class="toggle-sub">応募コメントを非表示 (-filter:replies)</span>
+              </span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="excludeWinReports" checked />
+              <span class="toggle-text">
+                <span class="toggle-title">当選報告を除外</span>
+                <span class="toggle-sub">「当たりました」「届きました」等を省く</span>
+              </span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="excludeSpamWords" checked />
+              <span class="toggle-text">
+                <span class="toggle-title">交換・ポイ活・募集を除外</span>
+                <span class="toggle-sub">譲渡・買取・紹介コード等を省く</span>
+              </span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="onlyJapanese" checked />
+              <span class="toggle-text">
+                <span class="toggle-title">日本語ポストのみ</span>
+                <span class="toggle-sub">海外キャンペーンを除外 (lang:ja)</span>
+              </span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="onlyVerified" />
+              <span class="toggle-text">
+                <span class="toggle-title">認証バッジ付きのみ</span>
+                <span class="toggle-sub">企業・公式中心 (filter:blue_verified)</span>
+              </span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="onlyImages" />
+              <span class="toggle-text">
+                <span class="toggle-title">画像付きポストのみ</span>
+                <span class="toggle-sub">バナー付き企画を抽出 (filter:images)</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="customExcludeInput">
+            <span>追加の除外キーワード（任意）</span>
+            <span class="form-sublabel">スペース区切りで -単語 に変換</span>
+          </label>
+          <input
+            type="text"
+            id="customExcludeInput"
+            class="input-text"
+            placeholder="例: 相互フォロー 副業 投資"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <!-- Right: Query Preview & Daily Patrol -->
+      <div class="panel-stack">
+        <div class="panel">
+          <div class="section-header">
+            <h2 class="section-title">生成されたX検索コマンド</h2>
+          </div>
+          <div id="queryPreview" class="query-box" aria-live="polite"></div>
+          <div class="query-meta">
+            <span id="queryCharCount">0 文字</span>
+            <span id="querySortLabel">並び順: 最新</span>
+          </div>
+          <div class="query-actions">
+            <a
+              id="openXSearchBtn"
+              class="btn btn-primary"
+              href="https://x.com/search"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              Xで検索を開く
+            </a>
+            <div class="btn-secondary-row">
+              <button type="button" id="copyQueryBtn" class="btn btn-outline">コマンドをコピー</button>
+              <button type="button" id="savePatrolBtn" class="btn btn-outline">巡回リストに保存</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-header">
+            <h2 class="section-title">今日の巡回リスト</h2>
+            <button type="button" id="resetChecksBtn" class="btn btn-ghost">チェックを解除</button>
+          </div>
+          <p class="section-hint">よく使う検索を保存して、毎日チェック済み管理ができます（ブラウザ保存）</p>
+          <div id="patrolList" class="patrol-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety & Tips -->
+    <section aria-labelledby="guideHeading">
+      <div class="section-header">
+        <h2 id="guideHeading" class="section-title">安全な懸賞探しのポイント</h2>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card">
+          <h3>1. 偽アカウント・なりすましに注意</h3>
+          <p>
+            公式企業を装うアカウントはIDが1文字違いだったり、フォロワー数や過去の投稿が不自然なことがあります。
+            <code>認証バッジ付きのみ</code>をオンにするか、企業公式サイトからのリンクを確認すると安心です。
+          </p>
+        </article>
+        <article class="guide-card">
+          <h3>2. 「穴場」を狙うならRP数を調整</h3>
+          <p>
+            <code>最低リポスト数: 10 RP以上</code>に設定すると、スパムを弾きつつ始まったばかりのキャンペーンや応募者が少ない穴場企画を見つけやすくなります。
+          </p>
+        </article>
+        <article class="guide-card">
+          <h3>3. ダウンロード不要・ログイン情報不要</h3>
+          <p>
+            このツールはXの公式検索URL（<code>x.com/search</code>）を組み立てるだけです。拡張機能のインストールやXアカウント連携は一切不要で、設定はお使いのブラウザ内にのみ保存されます。
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    X Giveaway Finder (x-giveaway-finder) — ブラウザ完結・APIキー不要・ダウンロード不要
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
